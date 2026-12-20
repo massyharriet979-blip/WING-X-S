@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DRAFT_KEY,
   PAGES_KEY,
+  THEME_KEY,
   createPageId,
   emptyProfile,
   getPage,
@@ -14,7 +15,6 @@ import {
   slugifyName,
   type StorageLike,
 } from "./storage";
-import { THEME_TS } from "./theme-constants";
 
 class MemoryStorage implements StorageLike {
   private map = new Map<string, string>();
@@ -98,12 +98,16 @@ describe("published pages", () => {
 describe("theme persistence", () => {
   it("round-trips the selected theme", () => {
     const storage = new MemoryStorage();
-    storage.setItem(THEME_KEY_FOR_TEST, "dark");
+    saveTheme("dark", storage);
+    expect(storage.getItem(THEME_KEY)).toBe("dark");
+    expect(loadTheme(storage)).toBe("dark");
     saveTheme("light", storage);
-    expect(storage.getItem(THEME_KEY_FOR_TEST)).toBe("light");
-    storage.setItem(THEME_KEY_FOR_TEST, "nonsense");
+    expect(loadTheme(storage)).toBe("light");
+  });
+
+  it("ignores unknown theme values", () => {
+    const storage = new MemoryStorage();
+    storage.setItem(THEME_KEY, "nonsense");
     expect(loadTheme(storage)).toBeNull();
   });
 });
-
-void THEME_TS;
