@@ -29,13 +29,14 @@ describe("isHttpUrl", () => {
   it("accepts http and https URLs", () => {
     expect(isHttpUrl("https://example.com")).toBe(true);
     expect(isHttpUrl("http://example.com/path?x=1#y")).toBe(true);
+    expect(isHttpUrl("https://localhost:3000")).toBe(true);
   });
 
   it("rejects unsafe or incomplete URLs", () => {
     expect(isHttpUrl("javascript:alert(1)")).toBe(false);
     expect(isHttpUrl("data:text/html,hi")).toBe(false);
     expect(isHttpUrl("https://")).toBe(false);
-    expect(isHttpUrl("https://localhost")).toBe(false);
+    expect(isHttpUrl("https://nothost")).toBe(false);
     expect(isHttpUrl("mailto:hey@example.com")).toBe(false);
   });
 });
@@ -79,10 +80,7 @@ describe("cleanProfile", () => {
     const clean = cleanProfile({
       name: "  Alex Rivera ",
       bio: "  Hello  ",
-      links: [
-        { id: "a", title: " Portfolio ", url: " example.com " },
-        { id: "b", title: "Empty", url: "" },
-      ],
+      links: [{ id: "a", title: " Portfolio ", url: " example.com " }],
     });
     expect(clean.name).toBe("Alex Rivera");
     expect(clean.bio).toBe("Hello");

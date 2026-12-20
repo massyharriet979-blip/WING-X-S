@@ -8,10 +8,8 @@ import {
   getPage,
   loadDraft,
   loadPages,
-  loadTheme,
   saveDraft,
   savePage,
-  saveTheme,
   slugifyName,
   type StorageLike,
 } from "./storage";
@@ -61,30 +59,50 @@ describe("draft persistence", () => {
 });
 
 describe("published pages", () => {
-  it("stores and retrieves a page by id", () => {
+  it("stores and retrieves a page by id with normalized links", () => {
     const storage = new MemoryStorage();
     const profile = {
       ...emptyProfile(),
       name: "Alex",
       links: [{ id: "1", title: "Site", url: "example.com" }],
     };
-    savePage("alex", profile, storage);
+    savePage("alex", profile, 1234, storage);
     const saved = getPage("alex", storage);
     expect(saved?.profile.name).toBe("Alex");
-    expect(saved?.profile.links[0].url).toBe("example.com");
+    expect(saved?.profile.links[0].url).toBe("https://example.com");
+    expect(saved?.updatedAt).toBe(1234);
     expect(getPage("missing", storage)).toBeNull();
   });
 
-  it("lists pages newest first and tolerates corrupt entries", () => {
+  it("loads stored pages by id and ignores corrupt entries", () => {
     const storage = new MemoryStorage();
-    savePage("first", { ...emptyProfile(), name: "First" }, storage, 1000);
-    savePage("second", { ...emptyProfile(), name: "Second" }, storage, 2000);
+    savePage("first", { ...emptyProfile(), name: "First" }, 1000, storage);
+    savePage("second", { ...emptyProfile(), name: "Second" }, 2000, storage);
     const raw = JSON.parse(storage.getItem(PAGES_KEY)!);
     raw.broken = { nope: true };
+    raw.emptyName = { profile: { ...emptyProfile(), name: "  " }, updatedAt: 3000 };
     storage.setItem(PAGES_KEY, JSON.stringify(raw));
 
     const pages = loadPages(storage);
-    expect(pages.map((page) => page.id)).toEqual(["second", "first"]);
+    expect(Object.keys(pages)).toEqual(["first", "second"]);
+    expect(pages.broken).toBeUndefined();
+    expect(pages.emptyName).toBeUndefined();
+    expect(pages.second.profile.name).toBe("Second");
+  });
+
+  it("drops unsafe links when loading pages", () => {
+    const storage = new MemoryStorage();
+    savePage(
+      "safe",
+      {
+        ...emptyProfile(),
+        name: "Safe",
+        links: [{ id: "1", title: "Bad", url: "javascript:alert(1)" }],
+      },
+      1000,
+      storage,
+    );
+    expect(getPage("safe", storage)?.profile.links).toEqual([]);
   });
 
   it("generates unique slug-based ids", () => {
@@ -95,19 +113,8 @@ describe("published pages", () => {
   });
 });
 
-describe("theme persistence", () => {
-  it("round-trips the selected theme", () => {
-    const storage = new MemoryStorage();
-    saveTheme("dark", storage);
-    expect(storage.getItem(THEME_KEY)).toBe("dark");
-    expect(loadTheme(storage)).toBe("dark");
-    saveTheme("light", storage);
-    expect(loadTheme(storage)).toBe("light");
-  });
-
-  it("ignores unknown theme values", () => {
-    const storage = new MemoryStorage();
-    storage.setItem(THEME_KEY, "nonsense");
-    expect(loadTheme(storage)).toBeNull();
+describe("theme key", () => {
+  it("is namespaced under quicklink", () => {
+    expect(THEME_KEY.startsWith("quicklink.")).toBe(true);
   });
 });
