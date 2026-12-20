@@ -6,6 +6,14 @@
     <meta name="description" content="QuickLink — bring all your important links together on one simple, shareable page." />
     <meta name="theme-color" content="#7c3aed" />
     <title>QuickLink — All Your Important Links. One Simple Page.</title>
+    <script>
+      try {
+        var stored = localStorage.getItem("quicklink.theme.v1");
+        if (stored === "dark" || (!stored && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
