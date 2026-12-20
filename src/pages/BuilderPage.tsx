@@ -24,7 +24,6 @@ import {
 import { useToast } from "../lib/toast";
 import { LIMITS, type Profile } from "../lib/types";
 import {
-  btnIcon,
   btnPrimary,
   btnSecondary,
   cardClass,
@@ -35,7 +34,6 @@ import {
 import {
   cleanProfile,
   hasErrors,
-  normalizeUrl,
   validateProfile,
   type ProfileErrors,
 } from "../lib/validation";
@@ -483,6 +481,3 @@ export function BuilderPage() {
   );
 }
 
-// Keep normalizeUrl referenced for future inline hints without unused export lint noise.
-void normalizeUrl;
-void btnIcon;
