@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SonnetAPI</title>
+<link rel="stylesheet" href="/design/style.css">
+</head>
+<body>
+<canvas id="matrix"></canvas>
+<main>
+<h1>SonnetAPI</h1>
+<nav><button id="tabHome">Home</button><button id="tabSettings">Settings</button></nav>
+<section id="home">
+<p>Get your key. Use the same key in your bot and your website or Telegram bot.</p>
+<button id="create">Create key</button>
+</section>
+<section id="settings" hidden>
+<p>Your key</p>
+<code id="key">No key yet</code>
+<button id="copy">Copy</button>
+</section>
+<p id="status"></p>
+</main>
+<script src="/design/matrix.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
+
